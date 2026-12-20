@@ -3,11 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockAuth, signedOut } from "./helpers";
+import { ThemeProvider } from "../contexts/ThemeContext";
 
 vi.mock("../contexts/AuthContext", () => ({ useAuth: () => mockAuth }));
 import { LoginPage, RegisterPage } from "../pages/auth/AuthPages";
 
-const wrap = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>);
+const wrap = (ui: React.ReactElement) => render(<ThemeProvider><MemoryRouter>{ui}</MemoryRouter></ThemeProvider>);
 
 describe("login form", () => {
   beforeEach(() => { signedOut(); vi.clearAllMocks(); });
@@ -72,5 +73,32 @@ describe("register form", () => {
     await userEvent.click(screen.getByRole("button", { name: /create account/i }));
     expect(await screen.findByText(/check your email/i)).toBeInTheDocument();
     expect(mockAuth.signUp).toHaveBeenCalledWith("Asha Verma", "a@x.com", "Strong123");
+  });
+});
+
+
+describe("password visibility", () => {
+  beforeEach(() => { signedOut(); vi.clearAllMocks(); });
+
+  it("toggles the login password between hidden and visible", async () => {
+    wrap(<LoginPage />);
+    const input = screen.getByLabelText("Password");
+    expect(input).toHaveAttribute("type", "password");
+    await userEvent.type(input, "Secret123");
+    await userEvent.click(screen.getByRole("button", { name: /show password/i }));
+    expect(input).toHaveAttribute("type", "text");
+    expect(input).toHaveValue("Secret123");
+    await userEvent.click(screen.getByRole("button", { name: /hide password/i }));
+    expect(input).toHaveAttribute("type", "password");
+  });
+
+  it("toggles each password field independently when registering", async () => {
+    wrap(<RegisterPage />);
+    const [pw, confirm] = [screen.getByLabelText("Password"), screen.getByLabelText("Confirm password")];
+    const [showPw] = screen.getAllByRole("button", { name: /show password/i });
+    await userEvent.click(showPw);
+    expect(pw).toHaveAttribute("type", "text");
+    expect(confirm).toHaveAttribute("type", "password");
+    expect(screen.getAllByRole("button", { name: /show password/i })).toHaveLength(1);
   });
 });

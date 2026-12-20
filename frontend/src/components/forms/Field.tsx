@@ -1,5 +1,6 @@
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
-import { forwardRef, useId } from "react";
+import { forwardRef, useId, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 
 const base = "w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 disabled:bg-canvas aria-[invalid=true]:border-bad";
 
@@ -41,3 +42,24 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectProps>(({ label, 
   </Field>
 ));
 SelectField.displayName = "SelectField";
+
+type PasswordProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & { label: string; error?: string; hint?: string };
+/** Password input with a show/hide toggle. */
+export const PasswordField = forwardRef<HTMLInputElement, PasswordProps>(({ label, error, hint, className = "", ...rest }, ref) => {
+  const [visible, setVisible] = useState(false);
+  return (
+    <Field label={label} error={error} hint={hint}>
+      {(id, d) => (
+        <div className="relative">
+          <input id={id} ref={ref} type={visible ? "text" : "password"} aria-invalid={!!error} aria-describedby={d}
+            className={`${base} pr-11 ${className}`} {...rest} />
+          <button type="button" onClick={() => setVisible((v) => !v)} aria-label={visible ? "Hide password" : "Show password"} aria-pressed={visible}
+            className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-md text-muted hover:text-ink">
+            {visible ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
+          </button>
+        </div>
+      )}
+    </Field>
+  );
+});
+PasswordField.displayName = "PasswordField";

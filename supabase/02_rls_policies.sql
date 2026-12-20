@@ -28,3 +28,14 @@ create policy "own recommendations read" on public.recommendations for select to
 grant update (full_name, education, preferred_role, technical_skills) on public.profiles to authenticated;
 create policy "own profile update" on public.profiles for update to authenticated
   using (auth.uid() = id) with check (auth.uid() = id);
+
+-- Table privileges. New Supabase projects do not always grant these automatically for tables created
+-- in the SQL editor, which causes "403 Forbidden" from the backend (service role).
+grant usage on schema public to service_role, authenticated;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant all on all functions in schema public to service_role;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;
+grant select on all tables in schema public to authenticated;
+revoke select on public.question_rubrics from authenticated;   -- expected answers stay backend-only

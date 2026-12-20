@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockAuth, signedIn, signedOut } from "./helpers";
+import { ThemeProvider } from "../contexts/ThemeContext";
 
 vi.mock("../contexts/AuthContext", () => ({ useAuth: () => mockAuth, AuthProvider: ({ children }: { children: React.ReactNode }) => children }));
 vi.mock("../services", async (orig) => {
@@ -13,7 +14,7 @@ vi.mock("../services", async (orig) => {
 
 import { AppRoutes } from "../App";
 
-const renderAt = (path: string) => render(<MemoryRouter initialEntries={[path]}><AppRoutes /></MemoryRouter>);
+const renderAt = (path: string) => render(<ThemeProvider><MemoryRouter initialEntries={[path]}><AppRoutes /></MemoryRouter></ThemeProvider>);
 
 describe("routing and authentication states", () => {
   beforeEach(() => { signedOut(); });

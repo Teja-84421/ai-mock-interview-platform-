@@ -2,6 +2,7 @@ import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { BarChart3, FileText, History, LayoutDashboard, Lightbulb, LogOut, Menu, MessageSquareText, PlayCircle, User, X } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
+import { ThemeToggle } from "../common/ThemeToggle";
 
 const links = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
@@ -23,7 +24,8 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
           <Icon className="h-4 w-4" aria-hidden /> {label}
         </NavLink>
       ))}
-      <button onClick={() => void signOut()} className="mt-auto flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-muted hover:bg-canvas hover:text-ink">
+      <ThemeToggle showLabel className="mt-auto px-3" />
+      <button onClick={() => void signOut()} className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-muted hover:bg-canvas hover:text-ink">
         <LogOut className="h-4 w-4" aria-hidden /> Logout
       </button>
     </nav>
@@ -49,9 +51,12 @@ export function Sidebar() {
       </aside>
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-surface px-4 py-3 lg:hidden">
         <Brand />
+        <div className="flex items-center gap-1">
+        <ThemeToggle />
         <button aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((o) => !o)} className="rounded-md p-2 hover:bg-canvas">
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
+        </div>
       </header>
       {open && (
         <div className="fixed inset-x-0 top-[57px] z-10 flex h-[calc(100vh-57px)] flex-col bg-surface p-4 lg:hidden">

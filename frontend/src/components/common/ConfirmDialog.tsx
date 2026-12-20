@@ -30,7 +30,7 @@ export function ConfirmDialog({ open, title, children, confirmLabel, danger, loa
   if (!open) return null;
   return (
     <dialog ref={ref} aria-labelledby="confirm-title" onCancel={(e) => { e.preventDefault(); onCancel(); }}
-      className="m-auto w-[min(92vw,26rem)] rounded-card border border-line bg-surface p-6 text-ink shadow-xl backdrop:bg-ink/40">
+      className="m-auto w-[min(92vw,26rem)] rounded-card border border-line bg-surface p-6 text-ink shadow-xl backdrop:bg-black/50">
       <h2 id="confirm-title" className="text-lg font-semibold">{title}</h2>
       <div className="mt-2 text-sm text-muted">{children}</div>
       <div className="mt-6 flex justify-end gap-2">

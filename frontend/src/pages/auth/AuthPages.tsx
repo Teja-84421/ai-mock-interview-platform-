@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { AuthLayout } from "../../layouts/AuthLayout";
 import { Button } from "../../components/common/Button";
 import { ErrorMessage, Notice } from "../../components/common/Feedback";
-import { TextField } from "../../components/forms/Field";
+import { PasswordField, TextField } from "../../components/forms/Field";
 import { useAuth } from "../../contexts/AuthContext";
 import { supabase } from "../../lib/supabase";
 import {
@@ -32,7 +32,7 @@ export function LoginPage() {
         try { await signIn(v.email, v.password); clearSessionExpired(); navigate(from, { replace: true }); } catch (e) { setError(msg(e)); }
       })}>
         <TextField label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
-        <TextField label="Password" type="password" autoComplete="current-password" error={errors.password?.message} {...register("password")} />
+        <PasswordField label="Password" autoComplete="current-password" error={errors.password?.message} {...register("password")} />
         <Button type="submit" className="w-full" loading={isSubmitting}>Sign in</Button>
       </form>
       <div className="flex justify-between text-sm">
@@ -70,8 +70,8 @@ export function RegisterPage() {
       })}>
         <TextField label="Full name" autoComplete="name" error={errors.full_name?.message} {...register("full_name")} />
         <TextField label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
-        <TextField label="Password" type="password" autoComplete="new-password" hint="At least 8 characters with upper-case, lower-case and a number." error={errors.password?.message} {...register("password")} />
-        <TextField label="Confirm password" type="password" autoComplete="new-password" error={errors.confirm?.message} {...register("confirm")} />
+        <PasswordField label="Password" autoComplete="new-password" hint="At least 8 characters with upper-case, lower-case and a number." error={errors.password?.message} {...register("password")} />
+        <PasswordField label="Confirm password" autoComplete="new-password" error={errors.confirm?.message} {...register("confirm")} />
         <Button type="submit" className="w-full" loading={isSubmitting}>Create account</Button>
       </form>
       <p className="text-sm text-muted">Already registered? <Link to="/login" className="text-brand-700 hover:underline">Sign in</Link></p>
@@ -122,8 +122,8 @@ export function ResetPasswordPage() {
         setError(null);
         try { await updatePassword(v.password); navigate("/", { replace: true }); } catch (e) { setError(msg(e)); }
       })}>
-        <TextField label="New password" type="password" autoComplete="new-password" error={errors.password?.message} {...register("password")} />
-        <TextField label="Confirm password" type="password" autoComplete="new-password" error={errors.confirm?.message} {...register("confirm")} />
+        <PasswordField label="New password" autoComplete="new-password" error={errors.password?.message} {...register("password")} />
+        <PasswordField label="Confirm password" autoComplete="new-password" error={errors.confirm?.message} {...register("confirm")} />
         <Button type="submit" className="w-full" loading={isSubmitting} disabled={!ready}>Update password</Button>
       </form>
     </AuthLayout>

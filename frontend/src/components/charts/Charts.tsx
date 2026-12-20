@@ -7,9 +7,14 @@ import type { SkillScore } from "../../types";
 import { CRITERIA_LABELS } from "../../constants";
 import { formatDate } from "../../utils";
 
-const BRAND = "#2a6f77";
-const GRID = "#e2e7ee";
-const TICK = { fontSize: 12, fill: "#5d6b7c" };
+const BRAND = "var(--color-brand-500)";
+const GRID = "var(--color-line)";
+const TICK = { fontSize: 12, fill: "var(--color-muted)" };
+const TOOLTIP = {
+  contentStyle: { background: "var(--color-surface)", border: "1px solid var(--color-line)", borderRadius: 8, color: "var(--color-ink)" },
+  labelStyle: { color: "var(--color-ink)" },
+  itemStyle: { color: "var(--color-ink)" },
+};
 
 function Frame({ label, children, height = 260 }: { label: string; children: ReactNode; height?: number }) {
   return (
@@ -26,7 +31,7 @@ export function SkillBarChart({ data }: { data: SkillScore[] }) {
         <CartesianGrid stroke={GRID} vertical={false} />
         <XAxis dataKey="skill" tick={TICK} interval={0} tickLine={false} />
         <YAxis domain={[0, 100]} tick={TICK} tickLine={false} axisLine={false} />
-        <Tooltip formatter={(v) => [`${v}/100`, "Average score"]} cursor={{ fill: "#f5f7fa" }} />
+        <Tooltip {...TOOLTIP} formatter={(v) => [`${v}/100`, "Average score"]} cursor={{ fill: "var(--color-canvas)" }} />
         <Bar dataKey="average_score" name="Average score" radius={[4, 4, 0, 0]}>
           {data.map((d) => <Cell key={d.skill} fill={d.average_score >= 70 ? "#2e7d52" : d.average_score >= 50 ? "#c28a2b" : "#b4443a"} />)}
         </Bar>
@@ -43,7 +48,7 @@ export function CriteriaRadarChart({ scores }: { scores: Record<string, number> 
         <PolarGrid stroke={GRID} />
         <PolarAngleAxis dataKey="criterion" tick={TICK} />
         <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
-        <Tooltip formatter={(v) => [`${v}/100`, "Average"]} />
+        <Tooltip {...TOOLTIP} formatter={(v) => [`${v}/100`, "Average"]} />
         <Radar dataKey="score" name="Average" stroke={BRAND} fill={BRAND} fillOpacity={0.25} />
       </RadarChart>
     </Frame>
@@ -58,7 +63,7 @@ export function ProgressLineChart({ points }: { points: { date: string; score: n
         <CartesianGrid stroke={GRID} vertical={false} />
         <XAxis dataKey="label" tick={TICK} tickLine={false} />
         <YAxis domain={[0, 100]} tick={TICK} tickLine={false} axisLine={false} />
-        <Tooltip formatter={(v) => [`${v}/100`, "Score"]} labelFormatter={(_l, p) => p?.[0]?.payload?.title ?? ""} />
+        <Tooltip {...TOOLTIP} formatter={(v) => [`${v}/100`, "Score"]} labelFormatter={(_l, p) => p?.[0]?.payload?.title ?? ""} />
         <Line type="monotone" dataKey="score" stroke={BRAND} strokeWidth={2.5} dot={{ r: 4, fill: BRAND }} activeDot={{ r: 6 }} />
       </LineChart>
     </Frame>
@@ -72,7 +77,7 @@ export function ScoreDistributionChart({ data }: { data: { range: string; count:
         <CartesianGrid stroke={GRID} vertical={false} />
         <XAxis dataKey="range" tick={TICK} tickLine={false} />
         <YAxis allowDecimals={false} tick={TICK} tickLine={false} axisLine={false} />
-        <Tooltip formatter={(v) => [v, "Questions"]} cursor={{ fill: "#f5f7fa" }} />
+        <Tooltip {...TOOLTIP} formatter={(v) => [v, "Questions"]} cursor={{ fill: "var(--color-canvas)" }} />
         <Bar dataKey="count" name="Questions" fill={BRAND} radius={[4, 4, 0, 0]} />
       </BarChart>
     </Frame>

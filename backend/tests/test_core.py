@@ -111,3 +111,14 @@ def test_cors_allows_only_configured_frontend(client):
     assert ok.headers.get("Access-Control-Allow-Origin") == "http://localhost:5173"
     bad = client.options("/api/dashboard", headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "GET"})
     assert "Access-Control-Allow-Origin" not in bad.headers
+
+
+def test_large_interviews_are_generated_in_parallel_batches_of_five():
+    from app.services.ai.question_generator import _batches, generate_questions
+    from tests.fakes import FakeProvider
+    assert _batches(5) == [5] and _batches(10) == [5, 5] and _batches(20) == [5, 5, 5, 5]
+    ai = FakeProvider()
+    out = generate_questions(role="Backend Developer", interview_type="mixed", difficulty="beginner", count=20, provider=ai)
+    assert len(out) == 20 and len({q.question for q in out}) == 20
+    assert len([c for c in ai.calls if "Generate exactly 5" in c]) == 4
+    assert any("part 3 of 4" in c for c in ai.calls)

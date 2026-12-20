@@ -35,7 +35,7 @@ export function ResumeUpload({ onFile, disabled, label = "Upload resume" }: Prop
         <UploadCloud className="mb-3 h-8 w-8 text-brand-600" aria-hidden />
         <p className="font-medium">Drag a resume here, or</p>
         <button type="button" disabled={disabled} onClick={() => input.current?.click()}
-          className="mt-2 rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60">{label}</button>
+          className="mt-2 rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-60">{label}</button>
         <p className="mt-3 text-xs text-muted">PDF or DOCX, up to {MAX_RESUME_MB} MB. Stored privately; only you can access it.</p>
         <input ref={input} type="file" aria-label="Resume file" hidden accept=".pdf,.docx" disabled={disabled}
           onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />

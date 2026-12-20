@@ -12,6 +12,9 @@
   --color-brand-500: #3a8791;
   --color-brand-600: #2a6f77;
   --color-brand-700: #225a61;
+  --color-brand-hover: #225a61;
+  --color-danger: #b4443a;
+  --color-danger-hover: #9a362d;
   --color-good: #2e7d52;
   --color-good-bg: #e6f3ec;
   --color-warn: #96620f;
@@ -21,7 +24,32 @@
   --radius-card: 0.625rem;
 }
 
+/* Dark theme: same tokens, different values. Toggled with data-theme on <html>. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #0f151c;
+  --color-surface: #18212b;
+  --color-ink: #e8edf3;
+  --color-muted: #9aa8b8;
+  --color-line: #2c3846;
+  --color-brand-50: #16302f;
+  --color-brand-100: #1f4543;
+  --color-brand-500: #4aa0aa;
+  --color-brand-600: #2d7b84;
+  --color-brand-700: #8dd0d6;
+  --color-brand-hover: #3a8f99;
+  --color-good: #66c48f;
+  --color-good-bg: #15301f;
+  --color-warn: #e2b455;
+  --color-warn-bg: #33290f;
+  --color-bad: #f0877d;
+  --color-bad-bg: #3a1d1a;
+  --color-danger: #c4483e;
+  --color-danger-hover: #d65a50;
+}
+
+input, select, textarea { background-color: var(--color-surface); color: var(--color-ink); }
 html, body, #root { height: 100%; }
-body { margin: 0; background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+body { margin: 0; transition: background-color 0.15s, color 0.15s; background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 :focus-visible { outline: 2px solid var(--color-brand-600); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }

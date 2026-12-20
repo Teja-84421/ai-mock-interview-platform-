@@ -54,3 +54,46 @@ def test_unknown_provider_and_missing_model():
         build_provider({**CFG, "AI_PROVIDER": "nope"})
     with pytest.raises(AIConfigurationError):
         build_provider({**CFG, "AI_MODEL": ""})
+
+
+def test_reasoning_effort_is_sent_only_when_configured():
+    p = build_provider({**CFG, "AI_REASONING_EFFORT": "low"})
+    with patch("app.services.ai.provider.requests.post", return_value=resp(200, {"choices": [{"message": {"content": "{}"}}]})) as post:
+        p.complete("s", "u")
+    assert post.call_args.kwargs["json"]["reasoning_effort"] == "low"
+    q = build_provider(CFG)
+    with patch("app.services.ai.provider.requests.post", return_value=resp(200, {"choices": [{"message": {"content": "{}"}}]})) as post:
+        q.complete("s", "u")
+    assert "reasoning_effort" not in post.call_args.kwargs["json"]
+
+
+def test_retries_temporary_errors_then_succeeds():
+    p = build_provider({**CFG, "AI_MAX_RETRIES": 2})
+    ok = resp(200, {"choices": [{"message": {"content": "done"}}]})
+    with patch("app.services.ai.provider.time.sleep") as sleep, \
+         patch("app.services.ai.provider.requests.post", side_effect=[resp(503, {}), resp(429, {}), ok]) as post:
+        assert p.complete("s", "u") == "done"
+    assert post.call_count == 3 and sleep.call_count == 2
+
+
+def test_gives_up_after_retries_and_never_retries_auth_errors():
+    p = build_provider({**CFG, "AI_MAX_RETRIES": 1})
+    with patch("app.services.ai.provider.time.sleep"), \
+         patch("app.services.ai.provider.requests.post", return_value=resp(503, {})) as post:
+        with pytest.raises(AIProviderError):
+            p.complete("s", "u")
+    assert post.call_count == 2
+    with patch("app.services.ai.provider.time.sleep") as sleep, \
+         patch("app.services.ai.provider.requests.post", return_value=resp(401, {})) as post:
+        with pytest.raises(AIProviderError) as e:
+            p.complete("s", "u")
+    assert post.call_count == 1 and sleep.call_count == 0 and "401" in e.value.message
+
+
+def test_timeouts_are_not_retried():
+    p = build_provider({**CFG, "AI_MAX_RETRIES": 3})
+    with patch("app.services.ai.provider.time.sleep"), \
+         patch("app.services.ai.provider.requests.post", side_effect=requests.Timeout()) as post:
+        with pytest.raises(AIProviderError):
+            p.complete("s", "u")
+    assert post.call_count == 1

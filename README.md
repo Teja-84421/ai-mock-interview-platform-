@@ -26,7 +26,7 @@ ai-mock-interview-platform/
 4. Authentication → URL Configuration: set Site URL `http://localhost:5173` and add `http://localhost:5173/reset-password` to Redirect URLs. For quick local testing you may disable "Confirm email".
 
 ### 2. AI provider
-Any OpenAI-compatible endpoint (OpenAI, Groq, OpenRouter, Gemini's OpenAI-compatible URL, local servers) or Anthropic. Set `AI_API_KEY`, `AI_MODEL`, and for OpenAI-compatible services `AI_BASE_URL`. Use `AI_PROVIDER=anthropic` for Anthropic.
+Any OpenAI-compatible endpoint (OpenAI, Groq, OpenRouter, Gemini's OpenAI-compatible URL, local servers) or Anthropic. Set `AI_API_KEY`, `AI_MODEL`, and for OpenAI-compatible services `AI_BASE_URL`. For Gemini also set `AI_REASONING_EFFORT=low` (much faster responses). Optional tuning: `AI_TIMEOUT_SECONDS` (default 60), `AI_MAX_RETRIES` (default 2), `EVAL_WORKERS` (default 6). Use `AI_PROVIDER=anthropic` for Anthropic.
 
 ### 3. Backend
 ```powershell
@@ -65,6 +65,7 @@ Not yet deployed; the steps below are instructions only.
 - Rate limiting is per process (in-memory). The interview duration is a guide and is not enforced server-side.
 - AI evaluations are estimates and can be wrong; the UI says so.
 - Text interviews only.
+- The light/dark theme choice is stored in the browser (localStorage) and follows the system setting on first visit.
 
 ## Future enhancements
 Voice interviews (speech-to-text/text-to-speech), AI follow-up questions, adaptive difficulty, coding questions with a sandboxed runner, PDF report export.

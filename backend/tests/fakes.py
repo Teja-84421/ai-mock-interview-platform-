@@ -2,6 +2,7 @@
 import copy
 import json
 import re
+import threading
 import uuid
 from datetime import datetime, timezone
 from types import SimpleNamespace
@@ -180,9 +181,11 @@ class FakeProvider:
     """Deterministic LLM double that answers according to the prompt type."""
     def __init__(self):
         self.calls, self.fail_eval_for, self.mode, self.q_counter = [], set(), "ok", 0
+        self._lock = threading.Lock()
 
     def complete(self, system, user, *, temperature=0.3, max_tokens=4000):
-        self.calls.append(user)
+        with self._lock:
+            self.calls.append(user)
         if self.mode == "garbage":
             return "not json at all"
         if self.mode == "down":
@@ -193,8 +196,10 @@ class FakeProvider:
             topics = ["Python", "DBMS", "Operating Systems", "Data Structures", "Behavioral"]
             out = []
             for i in range(n):
-                self.q_counter += 1
-                text = QUESTION_BANK[self.q_counter % len(QUESTION_BANK)] + f" (variant {self.q_counter})"
+                with self._lock:
+                    self.q_counter += 1
+                    n_q = self.q_counter
+                text = QUESTION_BANK[n_q % len(QUESTION_BANK)] + f" (variant {n_q})"
                 out.append({"question": text, "topic": topics[i % len(topics)], "category": "technical",
                             "expected_concepts": ["definition", "example", "trade-offs"],
                             "evaluation_criteria": "Check accuracy."})
