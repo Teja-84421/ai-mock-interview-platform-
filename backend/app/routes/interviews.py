@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from flask import Blueprint, g, request
+from flask import Blueprint, current_app, g, request
 
 from ..middleware.authentication import require_auth
 from ..schemas.requests import InterviewCreate
@@ -54,7 +54,8 @@ def create_interview():
                                             columns="topic", order="priority", limit=3)]
     questions = question_generator.generate_questions(
         role=role, interview_type=body.interview_type, difficulty=body.difficulty, count=body.question_count,
-        topics=body.topics, resume_context=resume_ctx, weak_topics=weak, provider=provider)
+        topics=body.topics, resume_context=resume_ctx, weak_topics=weak, provider=provider,
+        workers=current_app.config["AI_QUESTION_WORKERS"])
 
     interview = repo.insert("interviews", {
         "user_id": g.user_id, "resume_id": str(body.resume_id) if body.resume_id else None,

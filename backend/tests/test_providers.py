@@ -97,3 +97,14 @@ def test_timeouts_are_not_retried():
         with pytest.raises(AIProviderError):
             p.complete("s", "u")
     assert post.call_count == 1
+
+
+def test_retry_after_header_is_honoured_and_capped():
+    p = build_provider({**CFG, "AI_MAX_RETRIES": 2})
+    slow = MagicMock(status_code=429, headers={"Retry-After": "7"})
+    way_too_long = MagicMock(status_code=429, headers={"Retry-After": "600"})
+    ok = resp(200, {"choices": [{"message": {"content": "done"}}]})
+    with patch("app.services.ai.provider.time.sleep") as sleep, \
+         patch("app.services.ai.provider.requests.post", side_effect=[slow, way_too_long, ok]):
+        assert p.complete("s", "u") == "done"
+    assert [c.args[0] for c in sleep.call_args_list] == [7.0, 20.0]
