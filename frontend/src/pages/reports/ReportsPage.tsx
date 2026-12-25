@@ -24,7 +24,7 @@ export function ReportsPage() {
           </Card>
           <div className="grid gap-4 sm:grid-cols-2">
             {data.items.map((r) => (
-              <Link key={r.id} to={`/reports/${r.interview_id}`} className="rounded-card border border-line bg-surface p-5 hover:border-brand-600">
+              <Link key={r.id} to={`/reports/${r.interview_id}`} className="lift card-shadow rounded-card border border-line bg-surface p-5">
                 <div className="flex items-start justify-between gap-2"><h2 className="font-semibold">{r.interview?.title ?? "Interview"}</h2><ScoreBadge score={r.overall_score} /></div>
                 <p className="mt-1 text-xs text-muted">{r.interview ? TYPE_LABELS[r.interview.interview_type] : ""} · {formatDate(r.created_at)}</p>
                 <p className="mt-3 text-sm text-muted">{r.answered_count}/{r.total_questions} answered · {r.strong_count} strong · {r.weak_count} weak</p>

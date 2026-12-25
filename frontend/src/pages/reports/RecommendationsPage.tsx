@@ -26,7 +26,7 @@ export function RecommendationsPage() {
   const others = data.filter((r) => r.status !== "active");
 
   const card = (r: Recommendation) => (
-    <Card key={r.id}>
+    <Card key={r.id} className={`reveal border-l-4 ${r.status === "active" ? "!border-l-accent" : r.status === "improved" ? "!border-l-good" : "!border-l-line"}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="text-lg font-semibold">{r.status === "active" && <span className="mr-2 text-sm text-muted">#{r.priority}</span>}{r.topic}</h3>

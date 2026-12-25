@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import { Card, PageHeader, Stat } from "../../components/common/Card";
+import { Card, Stat } from "../../components/common/Card";
+import { ScoreRing } from "../../components/common/ScoreRing";
 import { ErrorMessage, Notice, Spinner } from "../../components/common/Feedback";
 import { ScoreBadge } from "../../components/common/Badges";
 import { CriteriaRadarChart, ScoreDistributionChart, SkillBarChart } from "../../components/charts/Charts";
 import { useApi } from "../../hooks/useApi";
 import { reportService } from "../../services";
 import { CRITERIA_LABELS, CRITERIA_WEIGHTS } from "../../constants";
-import { formatDate, formatScore } from "../../utils";
+import { formatDate, formatScore, gradeLabel } from "../../utils";
 import type { ReportQuestion } from "../../types";
 
 function BulletList({ title, items, tone }: { title: string; items: string[]; tone?: string }) {
@@ -65,15 +66,25 @@ export function ReportPage() {
   const { report: r, interview: i } = data;
   return (
     <>
-      <PageHeader title={i.title} subtitle={`Completed ${formatDate(i.completed_at)} · ${i.question_count} questions`}
-        action={<Link to="/history" className="text-sm text-brand-700 hover:underline">Back to history</Link>} />
-      <Notice>{data.disclaimer}</Notice>
+      <section className="bg-brand-gradient reveal relative overflow-hidden rounded-card p-6 text-white sm:p-8">
+        <div className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-white/10" aria-hidden />
+        <div className="relative flex flex-wrap items-center gap-6">
+          <div className="rounded-full bg-surface p-2.5 text-ink shadow-lg"><ScoreRing value={r.overall_score} size={132} label="Overall score" /></div>
+          <div className="min-w-0 flex-1">
+            <Link to="/history" className="text-sm text-white/80 hover:underline">← Back to history</Link>
+            <h1 className="mt-1 text-3xl font-bold">{i.title}</h1>
+            <p className="mt-1 text-sm text-white/80">Completed {formatDate(i.completed_at)} · {i.question_count} questions</p>
+            <p className="mt-3 text-lg font-semibold" style={{ fontFamily: "var(--font-display)" }}>{gradeLabel(r.overall_score).label}</p>
+            <p className="max-w-lg text-sm text-white/85">{gradeLabel(r.overall_score).message}</p>
+          </div>
+        </div>
+      </section>
+      <div className="mt-4"><Notice>{data.disclaimer}</Notice></div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Overall score" value={formatScore(r.overall_score)} hint="All questions, unanswered count as 0" />
-        <Stat label="Average answer score" value={formatScore(r.average_answer_score)} hint="Answered questions only" />
-        <Stat label="Answered" value={`${r.answered_count}/${r.total_questions}`} />
-        <Stat label="Strong / weak" value={`${r.strong_count} / ${r.weak_count}`} hint="70+ and below 50" />
+      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        <Stat index={1} label="Average answer score" value={formatScore(r.average_answer_score)} hint="Answered questions only" />
+        <Stat index={2} tone="accent" label="Answered" value={`${r.answered_count}/${r.total_questions}`} hint="Unanswered count as 0" />
+        <Stat index={3} tone="good" label="Strong / weak" value={`${r.strong_count} / ${r.weak_count}`} hint="70+ and below 50" />
       </div>
 
       {r.summary && <Card title="Summary" className="mt-6"><p className="text-sm leading-relaxed">{r.summary}</p></Card>}

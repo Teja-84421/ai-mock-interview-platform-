@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { AlertCircle, CheckCircle2, Inbox, Loader2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { EmptyIllustration } from "./Illustrations";
 import { Button } from "./Button";
 
 export function Spinner({ label = "Loading…" }: { label?: string }) {
@@ -34,9 +35,9 @@ export function Notice({ tone = "info", children }: { tone?: "info" | "success" 
 
 export function EmptyState({ title, text, action }: { title: string; text?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-card border border-dashed border-line bg-surface px-6 py-12 text-center">
-      <Inbox className="mb-3 h-8 w-8 text-muted" aria-hidden />
-      <h3 className="font-semibold">{title}</h3>
+    <div className="reveal flex flex-col items-center rounded-card border border-dashed border-line bg-surface px-6 py-12 text-center">
+      <EmptyIllustration className="mb-3 h-28 w-40" />
+      <h3 className="text-lg font-semibold">{title}</h3>
       {text && <p className="mt-1 max-w-md text-sm text-muted">{text}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>

@@ -5,6 +5,7 @@ import { Card } from "../../components/common/Card";
 import { Button } from "../../components/common/Button";
 import { ConfirmDialog } from "../../components/common/ConfirmDialog";
 import { ErrorMessage, Notice, Spinner } from "../../components/common/Feedback";
+import { LoadingScreen } from "../../components/common/LoadingScreen";
 import { ProgressBar } from "../../components/common/Badges";
 import { useApi } from "../../hooks/useApi";
 import { interviewService } from "../../services";
@@ -124,7 +125,7 @@ function Room({ interview }: { interview: Interview }) {
     try { await interviewService.abandon(interview.id); navigate("/history", { replace: true }); } catch (e) { setError(getErrorMessage(e)); setConfirmLeave(false); }
   };
 
-  if (evaluating) return <Spinner label="Evaluating your answers. This can take a minute for longer interviews…" />;
+  if (evaluating) return <LoadingScreen title="Reviewing your answers" subtitle="Scoring each answer against the rubric and building your report." />;
   if (!q) return <ErrorMessage message="This interview has no questions." />;
 
   return (
@@ -143,17 +144,22 @@ function Room({ interview }: { interview: Interview }) {
       {error && <div className="mt-4"><ErrorMessage message={error} /></div>}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_14rem]">
-        <Card>
-          <p className="mb-1 text-xs font-medium text-brand-700">{q.topic}</p>
-          <h2 className="text-xl font-semibold leading-snug">{q.question_text}</h2>
+        <Card className="reveal relative overflow-hidden">
+          <div className="bg-brand-gradient absolute inset-x-0 top-0 h-1.5" aria-hidden />
+          <div className="mb-3 mt-1 flex items-center gap-2">
+            <span className="bg-brand-gradient grid h-8 min-w-8 place-items-center rounded-lg px-2 text-sm font-bold text-white" aria-hidden>{index + 1}</span>
+            <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">{q.topic}</span>
+          </div>
+          <h2 className="text-2xl font-semibold leading-snug">{q.question_text}</h2>
           <label htmlFor="answer" className="mb-1.5 mt-6 block text-sm font-medium">Your answer</label>
           <textarea id="answer" value={text} maxLength={MAX_CHARS} rows={11} onChange={(e) => onChange(e.target.value)}
             placeholder="Type your answer as you would say it in an interview. Explain your reasoning and give an example where it helps."
-            className="w-full rounded-md border border-line p-3 text-sm leading-relaxed focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
+            className="w-full rounded-xl border border-line p-4 text-base leading-relaxed focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
           <div className="mt-1 flex justify-between text-xs text-muted" aria-live="polite">
             <span>{saveState === "saving" ? "Saving…" : saveState === "saved" ? "Saved" : saveState === "error" ? "Not saved" : dirty(q.id) ? "Unsaved changes" : ""}</span>
-            <span>{text.length}/{MAX_CHARS}</span>
+            <span>{text.trim() ? text.trim().split(/\s+/).length : 0} words · {text.length}/{MAX_CHARS}</span>
           </div>
+          <p className="mt-3 rounded-lg bg-accent-bg px-3 py-2 text-xs text-accent">Tip: explain your reasoning first, then give a short real example.</p>
           <div className="mt-5 flex flex-wrap justify-between gap-2">
             <Button variant="secondary" icon={<ChevronLeft className="h-4 w-4" />} disabled={index === 0} onClick={() => void go(index - 1)}>Previous</Button>
             <div className="flex gap-2">

@@ -10,7 +10,7 @@ import { useApi } from "../../hooks/useApi";
 import { profileService } from "../../services";
 import { getErrorMessage } from "../../services/api";
 import { profileSchema, ROLES, type ProfileValues } from "../../schemas";
-import { splitList } from "../../utils";
+import { initials, splitList } from "../../utils";
 
 export function ProfilePage() {
   const { data, error, loading, reload } = useApi(() => profileService.get(), []);
@@ -28,6 +28,13 @@ export function ProfilePage() {
   return (
     <>
       <PageHeader title="Profile" subtitle="Your details help tailor interviews and recommendations." />
+      <div className="reveal mb-6 flex items-center gap-4 rounded-card border border-line bg-surface p-5 card-shadow">
+        <span className="bg-brand-gradient grid h-16 w-16 shrink-0 place-items-center rounded-full text-xl font-bold text-white" aria-hidden>{initials(data.full_name, data.email)}</span>
+        <div className="min-w-0">
+          <p className="truncate text-xl font-bold" style={{ fontFamily: "var(--font-display)" }}>{data.full_name || "Your profile"}</p>
+          <p className="truncate text-sm text-muted">{data.email}{data.preferred_role ? ` · ${data.preferred_role}` : ""}</p>
+        </div>
+      </div>
       {msg && <div className="mb-4">{msg.tone === "error" ? <ErrorMessage message={msg.text} /> : <Notice tone="success">{msg.text}</Notice>}</div>}
       <Card>
         <form noValidate className="space-y-4" onSubmit={handleSubmit(async (v) => {
