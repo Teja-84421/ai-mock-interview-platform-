@@ -34,7 +34,7 @@ Endpoints marked **AI** are rate limited per user (`AI_RATE_LIMIT_COUNT` per `AI
 - `POST /resumes/{id}/analyze` **AI** – returns suggestions only; nothing is saved.
 
 ## Interviews
-- `POST /interviews` **AI** – body: `role, custom_role?, interview_type, difficulty, question_count (5|10|15|20), duration_minutes, topics[], resume_id?, answer_mode:"text"`. Generates and stores questions; returns the interview with `questions` (no expected answers).
+- `POST /interviews` **AI** – body: `role, custom_role?, interview_type, difficulty, question_count (5|10|15|20), duration_minutes, topics[], resume_id?, answer_mode:"text"|"voice"` (voice uses browser speech-to-text; the transcript is saved and scored like a typed answer). Generates and stores questions; returns the interview with `questions` (no expected answers).
 - `GET /interviews?q=&status=&interview_type=&difficulty=&page=` – history, each item includes `overall_score` when completed.
 - `GET /interviews/{id}` – interview, questions, saved `answers` map.
 - `POST /interviews/{id}/start` · `POST /interviews/{id}/abandon` · `DELETE /interviews/{id}`

@@ -3,7 +3,7 @@
 Students upload a resume, choose a role, take an AI-generated text interview, and receive a rubric-scored report with skill charts, weak-topic detection and study recommendations.
 
 ## Features
-Supabase authentication (register, login, logout, password reset, protected routes) · dashboard from real data · resume upload (PDF/DOCX), parsing, editable extraction · interview configuration (role, type, difficulty, 5-20 questions, topics) · AI question generation (validated, de-duplicated, resume-aware) · interview room with autosave and resume-later · AI evaluation with a weighted rubric (40/20/15/15/10) · reports with bar, radar, line and distribution charts · weak-topic recommendations and practice questions · history with search, filters, pagination and comparison · profile management.
+Supabase authentication (register, login, logout, password reset, protected routes) · dashboard from real data · resume upload (PDF/DOCX), parsing, editable extraction · interview configuration (role, type, difficulty, 5-20 questions, topics) · AI question generation (validated, de-duplicated, resume-aware) · interview room with autosave, resume-later and voice answers (questions read aloud, speech-to-text dictation) · AI evaluation with a weighted rubric (40/20/15/15/10) · reports with bar, radar, line and distribution charts · weak-topic recommendations and practice questions · history with search, filters, pagination and comparison · profile management.
 
 ## Stack
 React + TypeScript + Vite + Tailwind CSS, React Router, Axios, React Hook Form + Zod, Recharts, Lucide · Flask + Flask-CORS, Pydantic · Supabase (PostgreSQL, Auth, Storage) · PyMuPDF, python-docx · pytest, Vitest + React Testing Library.
@@ -64,8 +64,8 @@ Not yet deployed; the steps below are instructions only.
 - Resume extraction is rule-based and may miss details; students review it, and an optional AI review gives suggestions. Scanned/image-only PDFs and legacy `.doc` files are not supported.
 - Rate limiting is per process (in-memory). The interview duration is a guide and is not enforced server-side.
 - AI evaluations are estimates and can be wrong; the UI says so.
-- Text interviews only.
+- Voice mode uses the browser's built-in speech recognition (Chrome, Edge and Safari; not Firefox). Chrome sends audio to its own speech service for transcription; this app stores only the resulting text.
 - The light/dark theme choice is stored in the browser (localStorage) and follows the system setting on first visit.
 
 ## Future enhancements
-Voice interviews (speech-to-text/text-to-speech), AI follow-up questions, adaptive difficulty, coding questions with a sandboxed runner, PDF report export.
+Server-side speech processing, AI follow-up questions, adaptive difficulty, coding questions with a sandboxed runner, PDF report export.

@@ -7,6 +7,7 @@ import { ConfirmDialog } from "../../components/common/ConfirmDialog";
 import { ErrorMessage, Notice, Spinner } from "../../components/common/Feedback";
 import { LoadingScreen } from "../../components/common/LoadingScreen";
 import { ProgressBar } from "../../components/common/Badges";
+import { VoicePanel } from "../../components/interview/VoicePanel";
 import { useApi } from "../../hooks/useApi";
 import { interviewService } from "../../services";
 import { getErrorMessage } from "../../services/api";
@@ -46,6 +47,7 @@ function Room({ interview }: { interview: Interview }) {
   const questions = interview.questions ?? [];
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>(interview.answers ?? {});
+  const answersRef = useRef<Record<string, string>>({ ...(interview.answers ?? {}) });
   const saved = useRef<Record<string, string>>({ ...(interview.answers ?? {}) });
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -86,13 +88,20 @@ function Room({ interview }: { interview: Interview }) {
     }
   }, [interview.id]);
 
-  const onChange = (value: string) => {
-    if (!q) return;
-    setAnswers((a) => ({ ...a, [q.id]: value }));
+  const setAnswer = (qid: string, value: string) => {
+    answersRef.current = { ...answersRef.current, [qid]: value };
+    setAnswers(answersRef.current);
     setSaveState("idle");
     if (timer.current) clearTimeout(timer.current);
-    const qid = q.id;
     timer.current = setTimeout(() => void save(qid, value), AUTOSAVE_MS);
+  };
+  const onChange = (value: string) => { if (q) setAnswer(q.id, value); };
+
+  /** Append dictated text to the current answer, starting sentences with a capital letter. */
+  const appendTranscript = (qid: string, chunk: string) => {
+    const current = (answersRef.current[qid] ?? "").trimEnd();
+    const text = !current || /[.!?]$/.test(current) ? chunk.charAt(0).toUpperCase() + chunk.slice(1) : chunk;
+    setAnswer(qid, `${current}${current ? " " : ""}${text}`.slice(0, MAX_CHARS));
   };
 
   const flush = async () => {
@@ -151,6 +160,9 @@ function Room({ interview }: { interview: Interview }) {
             <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">{q.topic}</span>
           </div>
           <h2 className="text-2xl font-semibold leading-snug">{q.question_text}</h2>
+          {interview.answer_mode === "voice" && (
+            <div className="mt-5"><VoicePanel key={q.id} questionText={q.question_text} onTranscript={(chunk) => appendTranscript(q.id, chunk)} /></div>
+          )}
           <label htmlFor="answer" className="mb-1.5 mt-6 block text-sm font-medium">Your answer</label>
           <textarea id="answer" value={text} maxLength={MAX_CHARS} rows={11} onChange={(e) => onChange(e.target.value)}
             placeholder="Type your answer as you would say it in an interview. Explain your reasoning and give an example where it helps."

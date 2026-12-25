@@ -64,7 +64,7 @@ class InterviewCreate(Strict):
     duration_minutes: int
     topics: list[str] = Field(default_factory=list, max_length=10)
     resume_id: UUID | None = None
-    answer_mode: Literal["text"] = "text"
+    answer_mode: Literal["text", "voice"] = "text"
 
     @field_validator("role")
     @classmethod

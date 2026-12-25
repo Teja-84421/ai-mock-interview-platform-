@@ -32,7 +32,7 @@ def test_create_interview_generates_and_stores_questions(client, auth_a, db):
 
 @pytest.mark.parametrize("bad", [
     {"question_count": 7}, {"difficulty": "expert"}, {"role": "Wizard"}, {"duration_minutes": 999},
-    {"interview_type": "resume"}, {"interview_type": "subject"}, {"role": "Other"}, {"answer_mode": "voice"}, {"x": 1},
+    {"interview_type": "resume"}, {"interview_type": "subject"}, {"role": "Other"}, {"answer_mode": "video"}, {"x": 1},
 ])
 def test_create_validation(client, auth_a, bad):
     r = create(client, auth_a, **bad)
@@ -230,3 +230,12 @@ def test_improvement_is_tracked(client, auth_a):
     client.post(f"/api/interviews/{iv2['id']}/complete", headers=auth_a)
     recs = client.get("/api/recommendations", headers=auth_a).json["data"]
     assert recs and all(r["status"] == "improved" for r in recs)
+
+
+def test_voice_answer_mode_is_stored_and_answers_are_scored_as_text(client, auth_a, db):
+    iv = create(client, auth_a, answer_mode="voice").json["data"]
+    assert iv["answer_mode"] == "voice" and db.tables["interviews"][0]["answer_mode"] == "voice"
+    answer_all(client, auth_a, iv, text="good dictated answer without punctuation")
+    r = client.post(f"/api/interviews/{iv['id']}/complete", headers=auth_a)
+    assert r.status_code == 200 and r.json["data"]["report"]["overall_score"] == 90
+    assert client.get(f"/api/interviews/{iv['id']}", headers=auth_a).json["data"]["answer_mode"] == "voice"

@@ -6,7 +6,8 @@ import { Card, PageHeader } from "../../components/common/Card";
 import { Button } from "../../components/common/Button";
 import { ErrorMessage, Notice } from "../../components/common/Feedback";
 import { LoadingScreen } from "../../components/common/LoadingScreen";
-import { BookOpen, Check, FileText, Rocket, Shuffle, Users, Code, type LucideIcon } from "lucide-react";
+import { BookOpen, Check, FileText, Keyboard, Mic, Rocket, Shuffle, Users, Code, type LucideIcon } from "lucide-react";
+import { isSpeechInputSupported } from "../../hooks/useSpeech";
 import { SelectField, TextField } from "../../components/forms/Field";
 import { useApi } from "../../hooks/useApi";
 import { interviewService, resumeService } from "../../services";
@@ -24,9 +25,9 @@ export function InterviewSetupPage() {
   const [customTopic, setCustomTopic] = useState("");
   const { register, control, handleSubmit, watch, setValue, formState: { errors, isSubmitting } } = useForm<InterviewValues>({
     resolver: zodResolver(interviewSchema),
-    defaultValues: { role: "Software Engineer", custom_role: "", interview_type: "technical", difficulty: "intermediate", question_count: 5, duration_minutes: 20, topics: [], resume_id: "" },
+    defaultValues: { role: "Software Engineer", custom_role: "", interview_type: "technical", difficulty: "intermediate", question_count: 5, duration_minutes: 20, topics: [], resume_id: "", answer_mode: "text" },
   });
-  const [type, role, count, topics] = watch(["interview_type", "role", "question_count", "topics"]);
+  const [type, role, count, topics, mode] = watch(["interview_type", "role", "question_count", "topics", "answer_mode"]);
   const primary = resumes.data?.find((r) => r.is_primary);
 
   const toggleTopic = (t: string) => setValue("topics", topics.includes(t) ? topics.filter((x) => x !== t) : [...topics, t].slice(0, 10), { shouldValidate: true });
@@ -36,7 +37,7 @@ export function InterviewSetupPage() {
     try {
       const interview = await interviewService.create({
         role: v.role, custom_role: v.role === "Other" ? v.custom_role : undefined, interview_type: v.interview_type, difficulty: v.difficulty,
-        question_count: v.question_count, duration_minutes: v.duration_minutes, topics: v.topics, resume_id: v.resume_id || undefined, answer_mode: "text",
+        question_count: v.question_count, duration_minutes: v.duration_minutes, topics: v.topics, resume_id: v.resume_id || undefined, answer_mode: v.answer_mode,
       });
       navigate(`/interviews/${interview.id}`);
     } catch (e) { setError(getErrorMessage(e)); }
@@ -116,12 +117,25 @@ export function InterviewSetupPage() {
             </SelectField>
             <div>
               <span className="mb-1.5 block text-sm font-medium">Answer mode</span>
-              <div className="flex gap-2 text-sm">
-                <span className="rounded-md border border-brand-600 bg-brand-50 px-3 py-2">Text</span>
-                <span className="rounded-md border border-line px-3 py-2 text-muted" aria-disabled>Voice (coming soon)</span>
-              </div>
+              <Controller control={control} name="answer_mode" render={({ field }) => (
+                <div role="radiogroup" aria-label="Answer mode" className="grid grid-cols-2 gap-2 text-sm">
+                  {([["text", "Type", Keyboard], ["voice", "Voice", Mic]] as const).map(([value, label, Icon]) => (
+                    <button key={value} type="button" role="radio" aria-checked={field.value === value} onClick={() => field.onChange(value)}
+                      className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2 font-medium ${field.value === value ? "border-brand-600 bg-brand-50 text-brand-700" : "border-line text-muted hover:bg-canvas"}`}>
+                      <Icon className="h-4 w-4" aria-hidden /> {label}
+                    </button>
+                  ))}
+                </div>
+              )} />
             </div>
           </div>
+          {mode === "voice" && (
+            <div className="mt-4"><Notice tone={isSpeechInputSupported() ? "info" : "warn"}>
+              {isSpeechInputSupported()
+                ? "Questions are read aloud and you answer by speaking. You will need to allow microphone access. You can still edit the text before moving on."
+                : "This browser does not support voice input. Use Chrome, Edge or Safari for voice mode, or choose Type."}
+            </Notice></div>
+          )}
         </Card>
         <div className="flex justify-end"><Button type="submit" loading={isSubmitting} icon={<Rocket className="h-4 w-4" />}>Generate questions and begin</Button></div>
       </form>

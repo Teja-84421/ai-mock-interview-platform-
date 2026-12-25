@@ -6,7 +6,7 @@ INTERVIEW_TYPES = ["technical", "hr", "mixed", "resume", "subject"]
 DIFFICULTIES = ["beginner", "intermediate", "advanced"]
 QUESTION_COUNTS = [5, 10, 15, 20]
 DURATIONS = {5: [10, 15, 20], 10: [20, 30, 45], 15: [30, 45, 60], 20: [45, 60, 90]}
-ANSWER_MODES = ["text"]  # "voice" is reserved for a future release
+ANSWER_MODES = ["text", "voice"]  # voice = browser speech-to-text; answers are stored and scored as text
 MAX_ANSWER_CHARS = 6000
 
 # Scoring rubric (must total 1.0)

@@ -48,6 +48,7 @@ export const interviewSchema = z
     duration_minutes: z.number(),
     topics: z.array(z.string()).max(10),
     resume_id: z.string(),
+    answer_mode: z.enum(["text", "voice"]),
   })
   .superRefine((v, ctx) => {
     if (v.role === "Other" && !v.custom_role) ctx.addIssue({ code: "custom", path: ["custom_role"], message: "Enter the role you are preparing for" });

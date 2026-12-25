@@ -48,6 +48,7 @@ SYSTEM = (
     "- clarity (15%): organisation and ease of understanding.\n"
     "- examples (10%): practical examples/applications where appropriate (if examples are not appropriate, score by "
     "how well the answer is grounded in practice).\n"
+    "The answer may have been dictated by speech recognition: do not penalise punctuation, capitalisation or obvious transcription slips.\n"
     "Do not invent mistakes. Every weakness must be supported by something in the answer or by a concept it omitted. "
     "Explain the deductions. Provide an improved answer a strong candidate could give, and topics to study. " + SAFETY)
 

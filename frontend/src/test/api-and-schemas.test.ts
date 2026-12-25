@@ -31,7 +31,7 @@ describe("API error handling", () => {
 });
 
 describe("validation", () => {
-  const base = { role: "Software Engineer", custom_role: "", interview_type: "technical", difficulty: "beginner", question_count: 5, duration_minutes: 20, topics: [], resume_id: "" } as const;
+  const base = { role: "Software Engineer", custom_role: "", interview_type: "technical", difficulty: "beginner", question_count: 5, duration_minutes: 20, topics: [], resume_id: "", answer_mode: "text" } as const;
   it("accepts a valid interview configuration", () => expect(interviewSchema.safeParse(base).success).toBe(true));
   it("requires conditional fields", () => {
     expect(interviewSchema.safeParse({ ...base, role: "Other" }).success).toBe(false);

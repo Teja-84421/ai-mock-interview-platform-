@@ -50,7 +50,7 @@ export interface InterviewConfig {
   duration_minutes: number;
   topics: string[];
   resume_id?: string;
-  answer_mode: "text";
+  answer_mode: "text" | "voice";
 }
 
 export interface Question {
@@ -69,6 +69,7 @@ export interface Interview {
   difficulty: Difficulty;
   question_count: number;
   duration_minutes: number;
+  answer_mode?: "text" | "voice";
   status: InterviewStatus;
   topics: string[];
   started_at: string | null;
