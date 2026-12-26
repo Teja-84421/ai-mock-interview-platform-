@@ -18,6 +18,9 @@ const getCtor = (): RecognitionCtor | null => {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 };
 
+/** Brave exposes the speech API but blocks the Google speech service it depends on, so recognition always fails. */
+export const isBrave = () => typeof navigator !== "undefined" && "brave" in navigator;
+
 export const isSpeechInputSupported = () => getCtor() !== null;
 export const isSpeechOutputSupported = () =>
   typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
@@ -36,7 +39,9 @@ function errorMessage(code: string): string {
     case "audio-capture":
       return "No microphone was found. Connect one or type your answer instead.";
     case "network":
-      return "Voice input needs an internet connection. You can keep typing.";
+      return isBrave()
+        ? "Brave blocks the speech service that voice input relies on. Open this site in Chrome, Edge or Safari to use voice, or keep typing."
+        : "The browser's speech service could not be reached. Check your connection or try Chrome or Edge. You can keep typing.";
     default:
       return "Voice input stopped unexpectedly. You can restart it or type your answer.";
   }

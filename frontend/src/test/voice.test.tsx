@@ -127,4 +127,19 @@ describe("voice answer mode", () => {
     expect(await screen.findByText(/voice input is not supported in this browser/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/your answer/i)).toBeInTheDocument();
   });
+
+  it("explains that Brave blocks voice recognition instead of blaming the connection", async () => {
+    (navigator as unknown as Record<string, unknown>).brave = { isBrave: () => Promise.resolve(true) };
+    try {
+      svc.get.mockResolvedValue(interview("voice"));
+      renderRoom();
+      expect(await screen.findByText(/you are using brave/i)).toBeInTheDocument();
+      await userEvent.click(screen.getByRole("button", { name: /start voice answer/i }));
+      act(() => instances[0].onerror?.({ error: "network" }));
+      expect(await screen.findByText(/brave blocks the speech service/i)).toBeInTheDocument();
+      expect(screen.queryByText(/internet connection/i)).not.toBeInTheDocument();
+    } finally {
+      delete (navigator as unknown as Record<string, unknown>).brave;
+    }
+  });
 });

@@ -7,7 +7,7 @@ import { Button } from "../../components/common/Button";
 import { ErrorMessage, Notice } from "../../components/common/Feedback";
 import { LoadingScreen } from "../../components/common/LoadingScreen";
 import { BookOpen, Check, FileText, Keyboard, Mic, Rocket, Shuffle, Users, Code, type LucideIcon } from "lucide-react";
-import { isSpeechInputSupported } from "../../hooks/useSpeech";
+import { isBrave, isSpeechInputSupported } from "../../hooks/useSpeech";
 import { SelectField, TextField } from "../../components/forms/Field";
 import { useApi } from "../../hooks/useApi";
 import { interviewService, resumeService } from "../../services";
@@ -130,8 +130,10 @@ export function InterviewSetupPage() {
             </div>
           </div>
           {mode === "voice" && (
-            <div className="mt-4"><Notice tone={isSpeechInputSupported() ? "info" : "warn"}>
-              {isSpeechInputSupported()
+            <div className="mt-4"><Notice tone={isSpeechInputSupported() && !isBrave() ? "info" : "warn"}>
+              {isBrave()
+                ? "Brave blocks browser voice recognition. For voice mode open this site in Chrome, Edge or Safari, or choose Type."
+                : isSpeechInputSupported()
                 ? "Questions are read aloud and you answer by speaking. You will need to allow microphone access. You can still edit the text before moving on."
                 : "This browser does not support voice input. Use Chrome, Edge or Safari for voice mode, or choose Type."}
             </Notice></div>

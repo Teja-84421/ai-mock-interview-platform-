@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Mic, Square, Volume2, VolumeX } from "lucide-react";
 import { Notice } from "../common/Feedback";
 import { Button } from "../common/Button";
-import { useSpeechInput, useSpeechOutput, VOICE_LANGUAGES } from "../../hooks/useSpeech";
+import { isBrave, useSpeechInput, useSpeechOutput, VOICE_LANGUAGES } from "../../hooks/useSpeech";
 
 const store = {
   get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } },
@@ -51,6 +51,9 @@ export function VoicePanel({ questionText, onTranscript }: Props) {
         </div>
       </div>
 
+      {isBrave() && !input.error && (
+        <div className="mt-3"><Notice tone="warn">You are using Brave, which blocks browser voice recognition. If the microphone fails, open this page in Chrome, Edge or Safari, or type your answer.</Notice></div>
+      )}
       {input.error && <div className="mt-3"><Notice tone="warn">{input.error}</Notice></div>}
 
       <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-3 text-sm">
